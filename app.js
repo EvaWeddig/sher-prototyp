@@ -106,7 +106,7 @@ const radio = (state, square = false) => `<span class="radio ${square ? 'square'
 
 /* ---------- Router ---------- */
 const VIEWS = { home, onboarding, learn, plan, account, academy, about, gate, lesson: lessonView };
-const NEEDS_PROFILE = ['learn', 'plan', 'account'];
+const NEEDS_PROFILE = ['learn', 'plan', 'account', 'academy'];
 const currentRoute = () => location.hash.replace(/^#\/?/, '').split('/')[0] || 'home';
 
 function resolve() {
@@ -137,12 +137,15 @@ window.addEventListener('hashchange', render);
 const NAV = [['home', 'Home'], ['learn', 'Your Area'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie'], ['about', 'About SHER']];
 const TABS = [['home', 'Home'], ['learn', 'Lernen'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie']];
 
+/* Vor dem Onboarding nur Home & About – danach alles */
+const navItems = () => S.onboarded ? NAV : NAV.filter(([k]) => k === 'home' || k === 'about');
+
 function renderNav(r) {
   const act = r === 'lesson' ? 'learn' : r;
-  const mobile = S.onboarded ? [] : ['academy'];   // About nur noch im Footer
   const cur = k => k === act ? 'aria-current="page"' : '';
+  // Handy: oben nur das Logo (Links haben die Klasse "desk"), Navigation unten über die Tabbar
   $('#topnav').innerHTML = `<a class="logo" href="#/home" aria-label="SHER – zur Startseite">SHER</a>` +
-    NAV.map(([k, l]) => `<a href="#/${k}" class="${k === act ? 'active' : ''} ${mobile.includes(k) ? '' : 'desk'}" ${cur(k)}>${l}</a>`).join('');
+    navItems().map(([k, l]) => `<a href="#/${k}" class="desk ${k === act ? 'active' : ''}" ${cur(k)}>${l}</a>`).join('');
   $('#tabbar').innerHTML = TABS.map(([k, l]) => `<a href="#/${k}" class="${k === act ? 'active' : ''}" ${cur(k)}>${ic(I[k])}<span>${l}</span></a>`).join('');
 }
 
@@ -152,7 +155,7 @@ function renderFooter() {
   $('#footer').innerHTML = `<div class="wrap footer-inner">
     <div><span class="logo">SHER</span><p class="muted">Frauen & Finanzen · <span class="hand sm">Think bigger.</span></p></div>
     <nav class="footer-links" aria-label="Footer">
-      ${NAV.map(([k, l]) => `<a href="#/${k}">${l}</a>`).join('')}
+      ${navItems().map(([k, l]) => `<a href="#/${k}">${l}</a>`).join('')}
       <button class="link-btn" data-act="showDisclaimer">Hinweis zum Prototyp</button>
       ${standalone ? '' : '<button class="link-btn" data-act="install">App installieren</button>'}
     </nav>
@@ -289,7 +292,7 @@ function dashboard() {
 
 function gate() {
   main.innerHTML = `<section class="page wrap narrow center">
-    <p class="eyebrow">Your Area</p>
+    <p class="eyebrow">Nur noch ein Schritt</p>
     <h1 class="h1">Erst lernen wir uns <em>kennen.</em></h1>
     <p class="lead muted" style="max-width:560px;margin:0 auto 36px">Beantworte 6 kurze Fragen. Danach erstellen wir deinen persönlichen Lernpfad und passende Vorschläge.</p>
     <button class="btn" data-act="startOnb">Starte dein Onboarding →</button>
