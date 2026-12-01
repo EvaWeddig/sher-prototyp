@@ -41,7 +41,7 @@ const defaults = () => ({
   name: '', onboarded: false, step: 0, answers: {}, goals: [],
   xp: 0, done: [], planId: null, confidence: null, monthly: 50, years: 20,
   acc: { step: 0, partner: null, form: {}, day: '1', identType: 'video' },
-  courses: {}, disclaimerSeen: false
+    courses: {}, abo: null, disclaimerSeen: false
 });
 let S = defaults();
 try {
@@ -52,6 +52,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 let DATA = null;        // Inhalte aus data.json
 let L = null;           // aktuelle Lektion
+let jumpToPath = false; // nach einer Lektion direkt zum Lernpfad scrollen
 let AF = 'all';         // Akademie-Filter
 let installEvt = null;  // Install-Prompt (Android/Chrome)
 let lastY = 0;          // für das Ein-/Ausblenden der Navigation
@@ -91,7 +92,7 @@ const nextExec = day => {
   return t.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 const rangeHint = v => v <= 20 ? 'Jeder Euro zählt. Klein anfangen ist der beste Anfang.'
-  : v <= 100 ? 'Ein richtig guter Start – damit baust du Schritt für Schritt etwas auf.'
+  : v <= 100 ? 'Ein richtig guter Start. Damit baust du Schritt für Schritt etwas auf.'
   : v <= 300 ? 'Damit lässt sich über die Jahre spürbar etwas aufbauen.'
   : 'Stark! Achte darauf, dass dein Alltag trotzdem entspannt bleibt.';
 
@@ -126,6 +127,8 @@ function render() {
   renderNav(r);
   renderFooter();
   window.scrollTo(0, 0);
+  if (jumpToPath && r === 'learn') $('#lernpfad')?.scrollIntoView();
+  jumpToPath = false;
   lastY = 0;
   document.body.classList.remove('nav-hidden');
   if (!S.disclaimerSeen) openSheet(disclaimerSheet());
@@ -134,23 +137,23 @@ function go(r) { const h = '#/' + r; if (location.hash === h) render(); else loc
 window.addEventListener('hashchange', render);
 
 /* ---------- Navigation & Footer ---------- */
-const NAV = [['home', 'Home'], ['learn', 'Your Area'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie'], ['about', 'About SHER']];
-const TABS = [['home', 'Home'], ['learn', 'Lernen'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie']];
+const NAV = [['learn', 'Your Area'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie'], ['about', 'About SHER']];
+const TABS = [['learn', 'Your Area'], ['plan', 'Plan'], ['account', 'Konto'], ['academy', 'Akademie']];
 
-/* Vor dem Onboarding nur Home & About – danach alles */
-const navItems = () => S.onboarded ? NAV : NAV.filter(([k]) => k === 'home' || k === 'about');
+/* Startseite = Klick aufs Logo. Vor dem Onboarding nur About – danach alles */
+const navItems = () => S.onboarded ? NAV : NAV.filter(([k]) => k === 'about');
 
 function renderNav(r) {
   const act = r === 'lesson' ? 'learn' : r;
   const cur = k => k === act ? 'aria-current="page"' : '';
   // Handy: oben nur das Logo (Links haben die Klasse "desk"), Navigation unten über die Tabbar
-  $('#topnav').innerHTML = `<a class="logo" href="#/home" aria-label="SHER – zur Startseite">SHER</a>` +
+  $('#topnav').innerHTML = `<a class="logo" href="#/home" aria-label="SHER – zur Startseite" ${r === 'home' ? 'aria-current="page"' : ''}>SHER</a>` +
     navItems().map(([k, l]) => `<a href="#/${k}" class="desk ${k === act ? 'active' : ''}" ${cur(k)}>${l}</a>`).join('');
   $('#tabbar').innerHTML = TABS.map(([k, l]) => `<a href="#/${k}" class="${k === act ? 'active' : ''}" ${cur(k)}>${ic(I[k])}<span>${l}</span></a>`).join('');
 }
 
 function renderFooter() {
-  const credits = Object.values(DATA.images).map(i => `<a href="${i.link}" target="_blank" rel="noopener">${esc(i.credit)}</a>`).join(', ');
+  const credits = Object.values(DATA.images).filter(i => i.credit).map(i => `<a href="${i.link}" target="_blank" rel="noopener">${esc(i.credit)}</a>`).join(', ');
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('#footer').innerHTML = `<div class="wrap footer-inner">
     <div><span class="logo">SHER</span><p class="muted">Frauen & Finanzen · <span class="hand sm">Think bigger.</span></p></div>
@@ -195,99 +198,126 @@ function disclaimerSheet() {
     <p class="muted">Schön, dass du unseren <strong style="color:var(--ink)">Prototyp</strong> testest. Bevor du loslegst, kurz das Wichtigste:</p>
     <ul class="ticks" style="margin-top:16px">
       <li>Keine Anlage-, Steuer- oder Rechtsberatung. Alle Inhalte dienen nur der Information und Finanzbildung.</li>
-      <li>Vorschläge und Renditen sind Beispiele – keine persönlichen Empfehlungen und keine Garantie.</li>
+      <li>Vorschläge und Renditen sind Beispiele, keine persönlichen Empfehlungen und keine Garantie.</li>
       <li>Partner, Käufe und Kontoeröffnung sind simuliert. Es fließt kein Geld und es werden keine Daten übertragen.</li>
       <li>Deine Eingaben bleiben nur in deinem Browser gespeichert.</li>
     </ul>
-    <div class="sheet-actions"><button class="btn" data-act="acceptDisclaimer">Verstanden – los geht's</button></div>`;
+    <div class="sheet-actions"><button class="btn" data-act="acceptDisclaimer">Verstanden, los geht's</button></div>`;
 }
 
 /* =========================================================
-   HOME: Landing (vor Onboarding) oder Dashboard
+   HOME: Landingpage (über das SHER-Logo erreichbar)
    ========================================================= */
-function home() { S.onboarded ? dashboard() : landing(); }
-
-function landing() {
+function home() {
+  const cta = S.onboarded
+    ? '<a class="btn" href="#/learn">Weiter in Your Area →</a>'
+    : '<button class="btn" data-act="startOnb">Starte dein Onboarding →</button>';
   main.innerHTML = `
-  <section class="hero">
+  <section class="hero hero-home">
     <img class="hero-img" src="${IMG('hero').src}" alt="${esc(IMG('hero').alt)}" fetchpriority="high">
     <div class="hero-inner">
       <p class="eyebrow">Frauen & Finanzen</p>
       <h1 class="h-display">Financially<br><em>independent.</em></h1>
-      <p class="lead">Think bigger. Lerne Geld so zu verstehen, dass es für dich arbeitet – nicht umgekehrt.</p>
-      <button class="btn" data-act="startOnb">Starte dein Onboarding →</button>
+      <p class="lead">Think bigger. Lerne Geld so zu verstehen, dass es für dich arbeitet, nicht umgekehrt.</p>
+      ${cta}
     </div>
   </section>
 
-  <section class="section wrap">
+  <section class="section wrap split intro">
+    <div>
+      <p class="eyebrow">Was ist SHER?</p>
+      <h2 class="h1">Finanzwissen <em class="red">für Frauen</em>, das sich <em class="red">gut</em> anfühlt.</h2>
+      <p class="lead muted">${DATA.about.text}</p>
+      <p style="margin-top:20px"><a class="link-btn" href="#/about">Mehr über SHER</a></p>
+    </div>
+    ${photo('newspaper')}
+  </section>
+
+  <section class="section wrap" style="padding-top:0">
     <p class="eyebrow">So funktioniert SHER</p>
-    <h2 class="h1">Vom ersten Gedanken<br>bis zum <em>eigenen</em> Depot.</h2>
+    <h2 class="h1">Vom ersten Gedanken<br>bis zum <em class="red">eigenen</em> Depot.</h2>
     <ol class="steps">${DATA.landing.steps.map((s, i) => `
-      <li><span class="num">0${i + 1}</span><h3 class="h3">${s.title}</h3><p class="muted">${s.text}</p></li>`).join('')}
+      <li class="reveal-card" tabindex="0"><span class="num">0${i + 1}</span><h3 class="h3">${s.title}</h3><div class="step-more"><p class="muted">${s.text}</p></div></li>`).join('')}
     </ol>
   </section>
 
-  <section class="section wrap split" style="padding-top:0">
-    ${photo('portrait')}
+  <figure class="quote wrap">
+    <figcaption class="quote-context">Als ihre Mutter ihr riet, sich endlich einen reichen Mann zu suchen, antwortete Cher:</figcaption>
+    <blockquote class="hand quote-text"><p>„Mom, I am a rich man.“</p></blockquote>
+    <p class="quote-by">— Cher</p>
+    <p class="quote-claim">Wir von <em class="red bold">SHER</em> wollen Frauen dabei helfen, <em class="red bold">reiche Männer</em> zu werden!</p>
+  </figure>
+
+  <section class="section wrap split ella-intro">
+    <figure class="photo ella-photo"><img src="${IMG('ella').src}" alt="${esc(IMG('ella').alt)}" loading="lazy"></figure>
     <div class="stack">
       <p class="eyebrow" style="margin:0">Deine Begleiterin</p>
-      <h2 class="h1" style="margin:0">Ella ist an deiner <em>Seite.</em></h2>
-      <p class="lead muted">Kein Fachchinesisch, kein Druck. Ella erklärt, ermutigt und fängt Unsicherheiten auf – bis du eine Entscheidung triffst, mit der du dich wirklich wohlfühlst.</p>
-      ${DATA.buddy.landing.map(buddy).join('')}
+      <h2 class="h1" style="margin:0">Ella ist an <em class="red">deiner Seite.</em></h2>
+      <p class="lead muted">Kein Fachchinesisch, kein Druck. Ella erklärt, ermutigt und fängt Unsicherheiten auf, bis du eine Entscheidung triffst, mit der du dich wirklich wohlfühlst.</p>
+      <div class="ella-chat">
+        <span class="ella-slot"><span class="buddy-av ella-dot">${ELLA}</span></span>
+        <div class="ella-msgs">${DATA.buddy.landing.map((t, i) => `<p class="buddy-msg">${i === 0 ? '<b>Ella</b>' : ''}${t}</p>`).join('')}</div>
+      </div>
     </div>
   </section>
 
   <section class="band">
     <div class="wrap band-inner">
       <span class="hand">Think bigger.</span>
-      <p>6 Fragen, 2 Minuten – und du hast deinen persönlichen Lernpfad.</p>
-      <button class="btn" data-act="startOnb">Jetzt starten →</button>
+      <p>${S.onboarded ? 'Dein Lernpfad und deine nächsten Schritte warten in Your Area.' : '6 Fragen, 2 Minuten, und schon hast du deinen persönlichen Lernpfad.'}</p>
+      ${S.onboarded ? '<a class="btn" href="#/learn">Zu Your Area →</a>' : '<button class="btn" data-act="startOnb">Jetzt starten →</button>'}
     </div>
   </section>`;
+  initEllaIntro();
 }
 
-function dashboard() {
-  const p = P(), lessons = allLessons(), doneN = lessons.filter(l => S.done.includes(l.id)).length;
-  const steps = [
-    { label: 'Onboarding', sub: 'Dein Profil ist erstellt', done: true },
-    { label: 'Grundlagen lernen', sub: `${doneN}/${lessons.length} Lektionen`, done: doneN >= lessons.length, route: 'learn' },
-    { label: 'Plan wählen', sub: S.planId ? planById(S.planId).name : 'Passende Optionen vergleichen', done: !!S.planId, route: 'plan' },
-    { label: 'Konto eröffnen', sub: 'Direkt beim Partner', done: S.acc.step >= 4, route: 'account' },
-    { label: 'Akademie', sub: 'Live-Calls & Videopakete', done: Object.values(S.courses).includes('unlocked'), route: 'academy' }
-  ];
-  const next = steps.find(s => !s.done);
+/* Ella-Intro: Der Punkt erscheint pulsierend neben Ellas Kopf, wandert beim
+   Scrollen zu den Sprechblasen, danach tauchen die Nachrichten nacheinander auf. */
+let ellaCleanup = null;
+function initEllaIntro() {
+  if (ellaCleanup) ellaCleanup();
+  const sec = $('.ella-intro');
+  if (!sec) return;
+  const photo = $('.ella-photo', sec), slot = $('.ella-slot', sec), dot = $('.ella-dot', sec), chat = $('.ella-chat', sec);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !('IntersectionObserver' in window)) { sec.classList.add('is-shown', 'is-landed', 'msg-1', 'msg-2'); return; }
 
-  main.innerHTML = `<section class="page wrap">
-    <header class="page-head">
-      <p class="eyebrow">Hallo${S.name ? ' ' + esc(S.name) : ''}</p>
-      <h1 class="h1">Schön, dass du <em>da</em> bist.</h1>
-      <span class="hand">Think bigger.</span>
-    </header>
-    ${buddy(DATA.buddy.home[profileType()])}
-    <div class="dash">
-      <article class="card dark profile">
-        <p class="eyebrow">Dein Profil</p>
-        <h2 class="h2">${p.title}</h2>
-        <p class="muted">${p.text}</p>
-        <dl class="facts">
-          <div><dt>${goals().length > 1 ? 'Ziele' : 'Ziel'}</dt><dd>${goalsShort()}</dd></div>
-          <div><dt>Monatlich</dt><dd>${eur(S.monthly)}</dd></div>
-          <div><dt>Horizont</dt><dd>${optShort('horizon')}</dd></div>
-        </dl>
-        <p style="margin-top:16px"><button class="link-btn" data-act="editGoals">Ziele anpassen oder hinzufügen</button></p>
-        ${needsBuffer() ? '<div class="note on-dark">Tipp: Baue parallel deinen Notgroschen auf. Er gibt dir die Ruhe, investiert zu bleiben.</div>' : ''}
-      </article>
-      <div>
-        <h2 class="label">Dein Weg</h2>
-        <ol class="journey">${steps.map((s, i) => {
-          const inner = `<span class="dot">${s.done ? ic(I.check, 16) : i + 1}</span><div><strong>${s.label}</strong><small>${esc(s.sub)}</small></div>`;
-          return `<li class="${s.done ? 'done' : ''} ${s === next ? 'current' : ''}">${s.route ? `<a href="#/${s.route}">${inner}</a>` : `<div class="row">${inner}</div>`}</li>`;
-        }).join('')}</ol>
-        ${next ? `<div class="btn-row"><a class="btn" href="#/${next.route}">Weiter: ${next.label} →</a></div>` : ''}
-      </div>
-    </div>
-    <p style="margin-top:48px"><button class="link-btn" data-act="reset">Onboarding neu starten</button></p>
-  </section>`;
+  const timers = [];
+  let shownAt = 0, chatVisible = false, moving = false;
+  // Startpunkt: rechts neben Ellas Kopf (relativ zum Foto)
+  const place = () => {
+    if (moving) return;
+    const p = photo.getBoundingClientRect(), s = slot.getBoundingClientRect();
+    dot.style.setProperty('--dx', `${p.left + p.width * .78 - (s.left + s.width / 2)}px`);
+    dot.style.setProperty('--dy', `${p.top + p.height * .28 - (s.top + s.height / 2)}px`);
+  };
+  const land = () => {
+    if (moving || !shownAt || !chatVisible) return;
+    const wait = 1100 - (Date.now() - shownAt);   // erst kurz pulsieren lassen
+    if (wait > 0) { timers.push(setTimeout(land, wait)); return; }
+    moving = true;
+    sec.classList.add('is-moving');
+    const done = () => {
+      sec.classList.add('is-landed');
+      timers.push(setTimeout(() => sec.classList.add('msg-1'), 120));
+      timers.push(setTimeout(() => sec.classList.add('msg-2'), 900));
+    };
+    dot.addEventListener('transitionend', e => { if (e.propertyName === 'transform') done(); }, { once: true });
+    timers.push(setTimeout(() => { if (!sec.classList.contains('is-landed')) done(); }, 1400)); // Fallback
+  };
+
+  place();
+  const ioPhoto = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !shownAt) { place(); shownAt = Date.now(); sec.classList.add('is-shown'); ioPhoto.disconnect(); land(); }
+  }, { threshold: .45 });
+  const ioChat = new IntersectionObserver(([e]) => {
+    chatVisible = e.isIntersecting;
+    if (chatVisible) land();
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });   // startet, sobald der Chat-Bereich unten ins Bild kommt
+  ioPhoto.observe(photo);
+  ioChat.observe(chat);
+  window.addEventListener('resize', place);
+  ellaCleanup = () => { ioPhoto.disconnect(); ioChat.disconnect(); window.removeEventListener('resize', place); timers.forEach(clearTimeout); ellaCleanup = null; };
 }
 
 function gate() {
@@ -360,22 +390,64 @@ function goalsSheet() {
 }
 
 /* =========================================================
-   2 · LERNPFAD
+   2 · YOUR AREA: Dashboard oben, Lernpfad darunter
    ========================================================= */
 function learn() {
-  const all = allLessons(), doneN = all.filter(l => S.done.includes(l.id)).length;
+  const p = P(), all = allLessons(), doneN = all.filter(l => S.done.includes(l.id)).length;
   const levels = ['Entdeckerin', 'Einsteigerin', 'Wissende', 'Kennerin', 'Expertin'];
   const lvl = Math.min(Math.floor(S.xp / 40), levels.length - 1);
+  const steps = [
+    { label: 'Onboarding', sub: 'Dein Profil ist erstellt', done: true },
+    { label: 'Grundlagen lernen', sub: `${doneN}/${all.length} Lektionen`, done: doneN >= all.length, act: 'toPath' },
+    { label: 'Plan wählen', sub: S.planId ? planById(S.planId).name : 'Passende Optionen vergleichen', done: !!S.planId, route: 'plan' },
+    { label: 'Konto eröffnen', sub: 'Direkt beim Partner', done: S.acc.step >= 4, route: 'account' },
+    { label: 'Akademie', sub: S.abo ? 'Dein Abo ist aktiv' : 'Live-Calls & Videopakete · 7 Tage gratis', done: !!S.abo, route: 'academy' }
+  ];
+  const next = steps.find(s => !s.done);
+  const stepLink = (s, inner) => s.act ? `<button class="row" data-act="${s.act}">${inner}</button>`
+    : s.route ? `<a href="#/${s.route}">${inner}</a>` : `<div class="row">${inner}</div>`;
 
-  main.innerHTML = `<section class="page wrap narrow">
+  main.innerHTML = `<section class="page wrap dash-top">
+    <header class="page-head">
+      <p class="eyebrow">Your Area</p>
+      <h1 class="h1">${S.name ? `Hallo ${esc(S.name)}, schön` : 'Schön'}, dass du <em>da</em> bist.</h1>
+      <button class="btn outline" data-act="toPath">Dein Lernpfad ↓</button>
+    </header>
+    ${buddy(DATA.buddy.home[profileType()])}
+    <div class="dash">
+      <article class="card dark profile">
+        <p class="eyebrow">Dein Profil</p>
+        <h2 class="h2">${p.title}</h2>
+        <p class="muted">${p.text}</p>
+        <dl class="facts">
+          <div><dt>${goals().length > 1 ? 'Ziele' : 'Ziel'}</dt><dd>${goalsShort()}</dd></div>
+          <div><dt>Monatlich</dt><dd>${eur(S.monthly)}</dd></div>
+          <div><dt>Horizont</dt><dd>${optShort('horizon')}</dd></div>
+        </dl>
+        <div class="btn-row" style="margin-top:20px"><button class="btn outline sm" data-act="editGoals">Ziele anpassen</button></div>
+        ${needsBuffer() ? '<div class="note on-dark">Tipp: Baue parallel deinen Notgroschen auf. Er gibt dir die Ruhe, investiert zu bleiben.</div>' : ''}
+      </article>
+      <div>
+        <h2 class="label">Dein Weg</h2>
+        <ol class="journey">${steps.map((s, i) => {
+          const inner = `<span class="dot">${s.done ? ic(I.check, 16) : i + 1}</span><div><strong>${s.label}</strong><small>${esc(s.sub)}</small></div>`;
+          return `<li class="${s.done ? 'done' : ''} ${s === next ? 'current' : ''}">${stepLink(s, inner)}</li>`;
+        }).join('')}</ol>
+        ${next ? `<div class="btn-row">${next.act
+          ? `<button class="btn" data-act="${next.act}">Weiter: ${next.label} →</button>`
+          : `<a class="btn" href="#/${next.route}">Weiter: ${next.label} →</a>`}</div>` : ''}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap narrow path-section" id="lernpfad" tabindex="-1" aria-labelledby="lernpfad-title">
     <header class="learn-head">
       <p class="eyebrow">Your Area</p>
-      <h1 class="h1">Dein Lernpfad</h1>
-      <button class="link-btn" data-act="editGoals">Ziele anpassen oder hinzufügen</button>
+      <h2 class="h1" id="lernpfad-title">Dein Lernpfad</h2>
     </header>
     <div class="stats">
       <div><strong>${S.xp}</strong><span>XP</span></div>
-      <div><strong>${doneN}/${all.length}</strong><span>Lektionen</span></div>
+      <div><strong><span class="done-n">${doneN}</span>/<span class="total-n">${all.length}</span></strong><span>Lektionen</span></div>
       <div><strong>${levels[lvl]}</strong><span>Level ${lvl + 1}</span></div>
     </div>
     ${buddy(DATA.buddy.learn)}
@@ -383,7 +455,7 @@ function learn() {
       <div class="unit ${u.personal ? 'personal' : ''}">
         <div class="unit-head">
           <p class="eyebrow">${u.personal ? 'Für dein Ziel' : u.kicker}</p>
-          <h2 class="h2">${u.title}</h2>
+          <h3 class="h2">${u.title}</h3>
           <p class="muted">${u.text}</p>
         </div>
         <div class="path">${u.lessons.map((l, i) => {
@@ -434,7 +506,7 @@ function lessonView() {
         else if (answered && i === L.picked) cls = 'wrong';
         return `<button class="choice ${cls}" data-act="pick" data-arg="${i}" ${answered ? 'disabled' : ''}><span><strong>${o}</strong></span>${radio(cls === 'right')}</button>`;
       }).join('')}</div>
-      ${answered ? `<div class="feedback ${ok ? 'ok' : 'nok'}" role="status"><strong>${ok ? 'Genau richtig. ' : 'Fast – kein Problem. '}</strong>${q.explain}</div>` : ''}
+      ${answered ? `<div class="feedback ${ok ? 'ok' : 'nok'}" role="status"><strong>${ok ? 'Genau richtig. ' : 'Fast, kein Problem. '}</strong>${q.explain}</div>` : ''}
     </div>`;
     cta = `<button class="btn" data-act="lnext" ${answered ? '' : 'disabled'}>Lektion abschließen →</button>`;
   } else {
@@ -507,14 +579,14 @@ function plan() {
     <header class="page-head">
       <p class="eyebrow">Dein Vorschlag</p>
       <h1 class="h1">Optionen, die zu <em>dir</em> passen.</h1>
-      <p class="lead muted">Basierend auf deinem Profil „${P().title}“. Du entscheidest – wir erklären.</p>
+      <p class="lead muted">Basierend auf deinem Profil „${P().title}“. Du entscheidest, wir erklären.</p>
     </header>
     <div class="stack">
       ${buddy(DATA.buddy.plan)}
       ${S.answers.horizon === 'kurz' ? '<div class="note">Du brauchst das Geld in weniger als 3 Jahren. Dafür sind Tagesgeld oder Festgeld oft besser geeignet als ETFs. Investiere nur, was du länger entbehren kannst.</div>' : ''}
       ${needsBuffer() ? '<div class="note neutral">Erst der Notgroschen, dann investieren: Lege parallel einen Teil auf ein Tagesgeldkonto, bis du ca. 3 Netto-Monatsgehälter hast.</div>' : ''}
       <div class="card calc">
-        <div class="calc-row"><label for="m">Monatliche Sparrate</label><strong id="mv">${eur(S.monthly)}</strong></div>
+        <div class="calc-row"><label for="m">Monatliche Spar-Rate</label><strong id="mv">${eur(S.monthly)}</strong></div>
         <input id="m" type="range" min="5" max="1000" step="5" value="${S.monthly}" data-input="monthly">
         <p class="muted" style="margin-top:8px">Anlagedauer</p>
         <div class="seg">${[5, 10, 20, 30].map(y => `<button class="${y === S.years ? 'active' : ''}" data-act="years" data-arg="${y}">${y} Jahre</button>`).join('')}</div>
@@ -574,7 +646,7 @@ function account() {
         <h1 class="h1" style="margin:0">Herzlichen <em>Glückwunsch</em>${S.name ? ', ' + esc(S.name) : ''}!</h1>
         <p class="lead muted">Dein Sparplan „${pl.name}“ über ${eur(S.monthly)} startet am ${nextExec(S.acc.day)} bei ${partner ? partner.name : 'deinem Partner'}.</p>
         ${buddy(DATA.buddy.accountDone)}
-        <div class="btn-row"><a class="btn" href="#/academy">Weiterlernen in der Akademie →</a><a class="btn soft" href="#/home">Zur Übersicht</a></div>
+        <div class="btn-row"><a class="btn" href="#/academy">Weiterlernen in der Akademie →</a><a class="btn soft" href="#/learn">Zu Your Area</a></div>
       </div>
       ${photo('portrait')}
     </div></section>`;
@@ -620,7 +692,7 @@ function account() {
         <button class="choice ${t === 'video' ? 'selected' : ''}" data-act="identType" data-arg="video"><span><strong>Video-Ident</strong><span class="sub">ca. 5 Min per Videochat</span></span>${radio(t === 'video')}</button>
         <button class="choice ${t === 'eid' ? 'selected' : ''}" data-act="identType" data-arg="eid"><span><strong>Online-Ausweis</strong><span class="sub">eID per Smartphone</span></span>${radio(t === 'eid')}</button>
       </div>
-      ${buddy('Viele finden diesen Schritt aufregend. Keine Sorge – du wirst durch jede Frage geführt.')}`;
+      ${buddy('Viele finden diesen Schritt aufregend. Keine Sorge, du wirst durch jede Frage geführt.')}`;
     cta = `<button class="btn" data-act="ident">Identifizierung starten (Demo) →</button><button class="btn soft" data-act="accBack">Zurück</button>`;
   }
 
@@ -648,87 +720,169 @@ function account() {
 /* =========================================================
    5 · AKADEMIE (dunkel abgesetzt)
    ========================================================= */
+/* =========================================================
+   5 · AKADEMIE (dunkel abgesetzt) – Abo-Modell
+   ========================================================= */
 const TYPE = {
-  live: { label: 'Live-Call', word: 'Live' },
-  paket: { label: 'Videopaket', word: 'Video' },
-  workshop: { label: 'Workshop vor Ort', word: 'Vor Ort' }
+  live: { label: 'Live-Call', word: 'Live', img: 'img/live.jpg' },
+  paket: { label: 'Videopaket', word: 'Video', img: 'img/video-course.jpg' },
+  workshop: { label: 'Workshop vor Ort', word: 'Vor Ort', img: 'img/vor_ort.jpg' }
 };
 
+/* Abo-Konditionen: stehen in data.json unter "abo" (mit Standardwerten als Fallback) */
+const ABO = () => ({ price: 5.99, trialDays: 7, workshopDiscount: 20, ...(DATA.abo || {}) });
+const eur2 = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n);
+const price = n => Number.isInteger(n) ? eur(n) : eur2(n);
+const hasAbo = () => !!S.abo;
+const inTrial = () => hasAbo() && new Date(S.abo.trialEnds) > new Date();
+const fmtDate = d => new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const workshopPrice = c => Math.round(c.price * (1 - ABO().workshopDiscount / 100) * 100) / 100;
+const isOpen = c => hasAbo() && (c.type === 'paket' || S.courses[c.id] === 'unlocked');
+
+function aboCard() {
+  const a = ABO();
+  if (hasAbo()) {
+    return `<div class="abo-card active">
+      <div>
+        <p class="eyebrow">Dein Abo</p>
+        <h2 class="h2">SHER Akademie <em>aktiv</em></h2>
+        <p class="muted">${inTrial()
+          ? `Gratis-Testphase bis ${fmtDate(S.abo.trialEnds)}, danach ${eur2(a.price)} im Monat.`
+          : `${eur2(a.price)} im Monat, monatlich kündbar.`} Alle Live-Calls und Videopakete sind für dich freigeschaltet.</p>
+      </div>
+      <button class="btn outline" data-act="manageAbo">Abo verwalten</button>
+    </div>`;
+  }
+  return `<div class="abo-card">
+    <div>
+      <p class="eyebrow">SHER Akademie-Abo</p>
+      <h2 class="h2">Alles drin für <em>${eur2(a.price)}</em> im Monat.</h2>
+      <ul class="ticks">
+        <li>Alle Live-Calls mit Expertinnen inklusive</li>
+        <li>Alle Videopakete und Materialien</li>
+        <li>${a.workshopDiscount} % Rabatt auf Workshops vor Ort</li>
+        <li>Monatlich kündbar</li>
+      </ul>
+    </div>
+    <div class="abo-cta">
+      <p class="abo-price">${eur2(a.price)} <small>/ Monat</small></p>
+      <button class="btn" data-act="abo">${a.trialDays} Tage gratis testen</button>
+      <p class="fine">Danach ${eur2(a.price)} pro Monat. Jederzeit kündbar.</p>
+    </div>
+  </div>`;
+}
+
 function courseCard(c) {
-  const st = S.courses[c.id], unlocked = st === 'unlocked';
-  let action;
+  const st = S.courses[c.id], a = ABO(), open = isOpen(c);
+  let action, priceLine = '';
+
   if (c.type === 'workshop') {
+    priceLine = hasAbo()
+      ? `<p class="price">ab ${price(workshopPrice(c))} <small><s>${price(c.price)}</s> · ${a.workshopDiscount} % Abo-Rabatt</small></p>`
+      : `<p class="price">ab ${price(c.price)} <small>· mit Abo ${a.workshopDiscount} % günstiger</small></p>`;
     action = st === 'waitlist'
       ? `<button class="btn soft block" data-act="waitlist" data-arg="${c.id}">✓ Du stehst auf der Warteliste</button>`
       : `<button class="btn outline block" data-act="waitlist" data-arg="${c.id}">Auf die Warteliste</button>`;
-  } else if (!st) {
-    action = `<button class="btn block" data-act="buy" data-arg="${c.id}">Für ${c.price} € freischalten</button>`;
+  } else if (!hasAbo()) {
+    priceLine = `<p class="price incl">Im Abo enthalten</p>`;
+    action = `<button class="btn outline block" data-act="abo">${ic(I.lock, 16)} Mit Abo freischalten</button>`;
+  } else if (open) {
+    action = `<ul class="materials">${c.unlocks.map(u => `<li><button data-act="material">${ic(I.play, 16)}<span>${u}</span></button></li>`).join('')}</ul>`;
   } else if (st === 'purchased') {
-    action = `<div class="note">Gebucht für ${c.date}. Nach dem Call werden Aufzeichnung und Materialien dauerhaft freigeschaltet.</div>
+    action = `<div class="note">Du bist für ${c.date} angemeldet. Nach dem Call findest du hier Aufzeichnung und Materialien.</div>
       <button class="btn block" data-act="join" data-arg="${c.id}">${ic(I.play, 16)} Zum Live-Call</button>`;
   } else {
-    action = `<ul class="materials">${c.unlocks.map(u => `<li><button data-act="material">${ic(I.play, 16)}<span>${u}</span></button></li>`).join('')}</ul>`;
+    action = `<button class="btn block" data-act="reserve" data-arg="${c.id}">Platz reservieren</button>`;
   }
+
   return `<article class="course">
     <div class="thumb t-${c.type}">
+      <img class="thumb-img" src="${TYPE[c.type].img}" alt="" loading="lazy">
       <span class="type">${TYPE[c.type].label}</span>
-      ${unlocked ? '<span class="type owned">Freigeschaltet</span>' : ''}
+      ${c.type === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : ''}
+      ${open ? '<span class="type owned">Freigeschaltet</span>' : ''}
       <span class="thumb-word">${TYPE[c.type].word}</span>
     </div>
     <div class="course-body">
       <h3 class="h3">${c.title}</h3>
       <p class="muted">${c.host}</p>
       <p class="meta">${c.date ? c.date + ' · ' : ''}${c.duration}</p>
-      ${!st || st === 'waitlist' ? `<p class="price">${c.type === 'workshop' ? 'ab ' : ''}${c.price} € <small>einmalig</small></p>` : ''}
+      ${priceLine}
       <div class="course-actions">${action}</div>
     </div>
   </article>`;
 }
 
 function academy() {
+  const a = ABO();
   const chips = [['all', 'Alle'], ['live', 'Live-Calls'], ['paket', 'Videopakete'], ['workshop', 'Workshops']];
-  const rank = c => ({ unlocked: 0, purchased: 1 }[S.courses[c.id]] ?? 2);
-  const items = DATA.academy.filter(c => AF === 'all' || c.type === AF).sort((a, b) => rank(a) - rank(b));
+  const rank = c => isOpen(c) ? 0 : S.courses[c.id] === 'purchased' ? 1 : 2;
+  const items = DATA.academy.filter(c => AF === 'all' || c.type === AF).sort((x, y) => rank(x) - rank(y));
 
   main.innerHTML = `<div class="dark-page">
     <section class="hero sm">
       <img class="hero-img" src="${IMG('academy').src}" alt="${esc(IMG('academy').alt)}" fetchpriority="high">
       <div class="hero-inner">
         <p class="eyebrow">Akademie</p>
-        <h1 class="h-display sm">Lernen von Frauen,<br><em>die es machen.</em></h1>
-        <p class="lead">Live-Calls, Videopakete und bald auch Workshops vor Ort. Einmal kaufen, dauerhaft abrufen.</p>
+        <h1 class="h-display sm">Wissen von Frauen,<br><em>für Frauen.</em></h1>
+        <p class="lead">Live-Calls und Videopakete in einem Abo. ${a.trialDays} Tage gratis, danach ${eur2(a.price)} im Monat.</p>
       </div>
     </section>
     <section class="section wrap">
+      ${aboCard()}
       <div class="chips" role="tablist">${chips.map(([k, l]) => `<button class="${AF === k ? 'active' : ''}" data-act="filter" data-arg="${k}" role="tab" aria-selected="${AF === k}">${l}</button>`).join('')}</div>
       <div class="courses">${items.map(courseCard).join('')}</div>
       <div class="how">
         <h2 class="h2">So <em>funktioniert's</em></h2>
         <ol>
-          <li>Live-Call oder Videopaket einmalig kaufen</li>
+          <li>${a.trialDays} Tage gratis testen, danach ${eur2(a.price)} im Monat</li>
           <li>Live dabei sein und deine Fragen stellen</li>
-          <li>Danach: Aufzeichnung & Materialien dauerhaft freigeschaltet</li>
+          <li>Aufzeichnungen & Materialien jederzeit abrufen, solange dein Abo läuft</li>
         </ol>
       </div>
     </section>
   </div>`;
 }
 
-function buySheet(id) {
-  const c = DATA.academy.find(x => x.id === id);
-  return `<p class="eyebrow">${TYPE[c.type].label}</p>
-    <h2 class="h2">${c.title}</h2>
-    <p class="muted">${c.host}${c.date ? ' · ' + c.date : ''}</p>
+function aboSheet() {
+  const a = ABO(), end = new Date(Date.now() + a.trialDays * 864e5);
+  return `<p class="eyebrow">SHER Akademie-Abo</p>
+    <h2 class="h2">${a.trialDays} Tage <em>gratis</em> testen</h2>
+    <p class="muted">Alle Live-Calls und Videopakete, so oft du willst. Ohne Risiko: Du kannst jederzeit kündigen.</p>
     <div class="card" style="margin-top:20px">
-      <p class="label">Danach dauerhaft für dich</p>
-      <ul class="ticks">${c.unlocks.map(u => `<li>${u}</li>`).join('')}</ul>
+      <p class="label">Im Abo enthalten</p>
+      <ul class="ticks">
+        <li>Alle Live-Calls inklusive Aufzeichnungen</li>
+        <li>Alle Videopakete und Materialien</li>
+        <li>${a.workshopDiscount} % Rabatt auf Workshops vor Ort</li>
+      </ul>
     </div>
-    <ul class="summary" style="margin-top:12px"><li><span>Einmalig</span><strong class="accent">${c.price} €</strong></li></ul>
+    <ul class="summary" style="margin-top:12px">
+      <li><span>Heute</span><strong>${eur2(0)}</strong></li>
+      <li><span>Ab ${fmtDate(end)}</span><strong class="accent">${eur2(a.price)} / Monat</strong></li>
+      <li><span>Kündigung</span><strong>monatlich möglich</strong></li>
+    </ul>
     <div class="sheet-actions">
-      <button class="btn" data-act="buyConfirm" data-arg="${id}">Jetzt kaufen (Demo)</button>
-      <button class="btn soft" data-act="close">Abbrechen</button>
+      <button class="btn" data-act="aboStart">Gratis-Testphase starten (Demo)</button>
+      <button class="btn soft" data-act="close">Vielleicht später</button>
     </div>
-    <p class="fine" style="margin-top:12px">Prototyp: Es wird nichts berechnet.</p>`;
+    <p class="fine" style="margin-top:12px">Prototyp: Es wird nichts berechnet und kein Abo abgeschlossen.</p>`;
+}
+
+function manageAboSheet() {
+  const trial = inTrial();
+  return `<p class="eyebrow">Abo verwalten</p>
+    <h2 class="h2">Dein <em>Akademie-Abo</em></h2>
+    <ul class="summary" style="margin-top:12px">
+      <li><span>Status</span><strong>${trial ? 'Gratis-Testphase' : 'Aktiv'}</strong></li>
+      <li><span>${trial ? 'Testphase endet am' : 'Abgeschlossen am'}</span><strong>${fmtDate(trial ? S.abo.trialEnds : S.abo.since)}</strong></li>
+      <li><span>Preis</span><strong>${eur2(ABO().price)} / Monat</strong></li>
+    </ul>
+    <div class="sheet-actions">
+      <button class="btn soft" data-act="close">Abo behalten</button>
+      <button class="link-btn" data-act="aboCancel">Abo kündigen</button>
+    </div>
+    <p class="fine" style="margin-top:12px">Prototyp: Die Kündigung wird nur simuliert.</p>`;
 }
 
 function liveSheet(id) {
@@ -755,17 +909,17 @@ function about() {
         <p class="eyebrow">About SHER</p>
         <h1 class="h1">Geld ist <em>auch</em><br>Frauensache.</h1>
         <p class="lead muted">${a.text}</p>
-        <span class="hand">Think bigger.</span>
+        <span class="hand">Get to know your money!</span>
       </div>
-      ${photo('about', true)}
+      <figure class="photo about-photo"><img src="${IMG('about').src}" alt="${esc(IMG('about').alt)}" fetchpriority="high"></figure>
     </div>
     <div class="values">${a.values.map((v, i) => `
-      <article class="card"><span class="num">0${i + 1}</span><h3 class="h3">${v.title}</h3><p class="muted">${v.text}</p></article>`).join('')}
+      <article class="card reveal-card" tabindex="0"><span class="num">0${i + 1}</span><h3 class="h3">${v.title}</h3><div class="step-more"><p class="muted">${v.text}</p></div></article>`).join('')}
     </div>
     <section class="card dark contact" id="contact">
       <p class="eyebrow">Contact</p>
       <h2 class="h2">Fragen, Feedback, <em>Ideen?</em></h2>
-      <p class="muted">Wir freuen uns über jede Rückmeldung zum Prototyp – sie hilft uns, SHER besser zu machen.</p>
+      <p class="muted">Wir freuen uns über jede Rückmeldung zum Prototyp. Sie hilft uns, SHER besser zu machen.</p>
       <div class="btn-row">
         <a class="btn" href="mailto:${a.email}?subject=Feedback%20zu%20SHER">Feedback senden</a>
         <button class="btn outline" data-act="install">App installieren</button>
@@ -818,7 +972,7 @@ const ACT = {
     S.monthly = +S.answers.monthly || 50;
     if (!S.goals.length && S.answers.goal) S.goals = [S.answers.goal];
     S.onboarded = true; S.step = 0; save();
-    go('home'); toast('Dein persönliches Profil ist fertig.');
+    go('learn'); toast('Dein persönliches Profil ist fertig.');
   },
   qback() { if (S.step === 0) go('home'); else { S.step--; save(); onboarding(); window.scrollTo(0, 0); } },
 
@@ -849,7 +1003,12 @@ const ACT = {
     if (L.step > n) return ACT.lclose();
     L.step++; lessonView(); window.scrollTo(0, 0);
   },
-  lclose() { L = null; go('learn'); },
+  lclose() { L = null; jumpToPath = true; go('learn'); },
+  toPath() {
+    const el = $('#lernpfad'); if (!el) return;
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true });
+  },
 
   // Plan
   years(y) { S.years = +y; save(); plan(); },
@@ -897,23 +1056,31 @@ const ACT = {
     S.acc.step = 4; save(); account(); window.scrollTo(0, 0);
   },
 
-  // Akademie
-  filter(f) { AF = f; academy(); },
-  buy(id) { openSheet(buySheet(id)); },
-  buyConfirm(id) {
-    const c = DATA.academy.find(x => x.id === id);
-    S.courses[id] = c.type === 'live' ? 'purchased' : 'unlocked'; save();
-    closeSheet(); academy();
-    toast(c.type === 'live' ? 'Gebucht! Wir erinnern dich vor dem Call.' : 'Freigeschaltet – viel Freude beim Lernen!');
-  },
-  join(id) { openSheet(liveSheet(id)); },
-  endCall(id) { S.courses[id] = 'unlocked'; save(); closeSheet(); academy(); toast('Alle Inhalte sind jetzt dauerhaft freigeschaltet.'); },
-  waitlist(id) {
-    if (S.courses[id] === 'waitlist') delete S.courses[id];
-    else { S.courses[id] = 'waitlist'; toast('Wir melden uns, sobald Termine feststehen.'); }
-    save(); academy();
-  },
-  material() { toast('Im Prototyp nicht hinterlegt – hier läuft später das Video.'); },
+  
+    // Akademie (Abo-Modell)
+    filter(f) { AF = f; academy(); },
+    abo() { openSheet(aboSheet()); },
+    aboStart() {
+      const now = new Date();
+      S.abo = { since: now.toISOString(), trialEnds: new Date(now.getTime() + ABO().trialDays * 864e5).toISOString() };
+      save(); closeSheet(); academy();
+      toast('Willkommen in der Akademie! Deine Testphase läuft.');
+    },
+    manageAbo() { openSheet(manageAboSheet()); },
+    aboCancel() {
+      if (!confirm('Abo wirklich kündigen? (Demo)')) return;
+      S.abo = null; save(); closeSheet(); academy();
+      toast('Dein Abo ist gekündigt (Demo).');
+    },
+    reserve(id) { S.courses[id] = 'purchased'; save(); academy(); toast('Platz reserviert! Wir erinnern dich vor dem Call.'); },
+    join(id) { openSheet(liveSheet(id)); },
+    endCall(id) { S.courses[id] = 'unlocked'; save(); closeSheet(); academy(); toast('Aufzeichnung und Materialien sind jetzt freigeschaltet.'); },
+    waitlist(id) {
+      if (S.courses[id] === 'waitlist') delete S.courses[id];
+      else { S.courses[id] = 'waitlist'; toast('Wir melden uns, sobald Termine feststehen.'); }
+      save(); academy();
+    },
+    material() { toast('Im Prototyp nicht hinterlegt. Hier läuft später das Video.'); },
 
   // Web-App installieren
   async install() {

@@ -1,5 +1,5 @@
 /* SHER Service Worker – Offline-Cache für die Web-App */
-const CACHE = 'sher-v2-1';
+const CACHE = 'sher-v2-52';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './data.json', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

@@ -1,22 +1,24 @@
 {
   "images": {
     "hero": {
-      "src": "https://images.unsplash.com/photo-1707834102707-88d81a04e2f7?auto=format&fit=crop&w=2000&q=70",
-      "alt": "Frau im schwarzen Anzug auf einem Gehweg",
-      "credit": "Vital Sinkevich",
-      "link": "https://unsplash.com/photos/a-woman-in-a-black-suit-standing-on-a-sidewalk-9xrypURB1qM"
+      "src": "img/hero-woman.jpg",
+      "alt": "Frau im schwarzen Anzug mit Sonnenbrille geht über eine Straße"
+    },
+    "ella": {
+      "src": "img/ella.jpg",
+      "alt": "Ella, eine lachende Frau mit Locken im dunklen Blazer"
+    },
+    "newspaper": {
+      "src": "img/woman-newspaper.jpg",
+      "alt": "Frau im weißen Hemd liest entspannt Zeitung in einem Sessel"
     },
     "about": {
-      "src": "https://images.unsplash.com/photo-1573497491207-618cc224f243?auto=format&fit=crop&w=1400&q=70",
-      "alt": "Frau im weißen Hemd",
-      "credit": "Christina @ wocintechchat.com",
-      "link": "https://unsplash.com/photos/woman-in-white-dress-shirt-3ok_-Wvny2Q"
+      "src": "img/about_sher.jpg",
+      "alt": "Frau mit Sonnenbrille hält selbstbewusst zwei Fächer mit Euro-Scheinen"
     },
     "academy": {
-      "src": "https://images.unsplash.com/photo-1610678627933-4258d492f16b?auto=format&fit=crop&w=2000&q=70",
-      "alt": "Zwei Frauen in schwarzen Blazern",
-      "credit": "Anna Selle",
-      "link": "https://unsplash.com/photos/woman-in-black-suit-jacket-standing-beside-woman-in-black-blazer-k9NIhXU2E2Y"
+      "src": "img/hero_akademie.jpg",
+      "alt": "Eine Frau macht sich Notizen, während eine Referentin am Whiteboard über Aktien spricht"
     },
     "portrait": {
       "src": "https://images.unsplash.com/photo-1590399830217-8db7489f911e?auto=format&fit=crop&w=1400&q=70",
@@ -29,25 +31,25 @@
   "landing": {
     "steps": [
       { "title": "Kennenlernen", "text": "6 kurze Fragen zu deinem Ziel, deinem Budget und deinem Bauchgefühl." },
-      { "title": "Verstehen", "text": "Dein persönlicher Lernpfad – in Lektionen von wenigen Minuten." },
+      { "title": "Verstehen", "text": "Dein persönlicher Lernpfad in Lektionen von wenigen Minuten." },
       { "title": "Entscheiden", "text": "Passende Sparpläne, ehrlich erklärt. Du entscheidest in deinem Tempo." },
-      { "title": "Starten", "text": "Konto direkt bei unseren Partnern eröffnen – Schritt für Schritt begleitet." }
+      { "title": "Starten", "text": "Konto direkt bei unseren Partnern eröffnen, Schritt für Schritt begleitet." }
     ]
   },
 
   "about": {
-    "text": "SHER ist entstanden, weil Finanzwissen viel zu lange an Frauen vorbeikommuniziert wurde. Wir übersetzen Börse, Vorsorge und Sparen in eine Sprache, die sich gut anfühlt – und machen Lernen so leicht wie ein Spiel.",
+    "text": "<strong>SHER</strong> ist entstanden, weil Finanzwissen viel zu lange an Frauen vorbeikommuniziert wurde. Wir übersetzen Börse, Vorsorge und Sparen in eine Sprache, die sich gut anfühlt, und machen Lernen so leicht wie ein Spiel.",
     "email": "hallo@example.com",
     "values": [
       { "title": "Ernst genommen", "text": "Keine rosa Klischees, keine Erklärungen von oben herab. Du bekommst echtes Wissen auf Augenhöhe." },
       { "title": "Emotional begleitet", "text": "Unsicherheit ist erlaubt. Ella fängt dich auf, bis du dich mit deiner Entscheidung wirklich sicher fühlst." },
-      { "title": "Frauen für Frauen", "text": "Von Frauen, die es schon gemacht haben – live, ehrlich und mit einer Community, die dich stärkt." }
+      { "title": "Frauen für Frauen", "text": "Von Frauen, die es schon gemacht haben: live, ehrlich und mit einer Community, die dich stärkt." }
     ]
   },
 
   "nameStep": {
     "title": "Hallo, ich bin Ella! Wie darf ich dich *nennen?*",
-    "hint": "Ich begleite dich durch alles, was jetzt kommt. Dein Vorname ist optional – so wird es einfach persönlicher."
+    "hint": "Ich begleite dich durch alles, was jetzt kommt. Dein Vorname ist optional. So wird es einfach persönlicher."
   },
 
   "questions": [
@@ -55,7 +57,7 @@
       "id": "goal",
       "title": "Was möchtest du mit deinem Geld *erreichen?*",
             "hint": "Es gibt keine falsche Antwort. Dein Ziel ist unser Kompass für alles Weitere.",
-      "note": "Wähle erst mal, was dir gerade am wichtigsten ist. Du kannst später jederzeit weitere Ziele hinzufügen oder dein Ziel ändern – auf deiner Startseite und im Lernpfad.",
+      "note": "Wähle erst mal, was dir gerade am wichtigsten ist. Du kannst später jederzeit weitere Ziele hinzufügen oder dein Ziel ändern, ganz einfach in Your Area.",
       "type": "choice",
       "options": [
         { "value": "notgroschen", "label": "Ein finanzielles Polster", "sub": "Rücklagen für Unerwartetes", "short": "Polster" },
@@ -135,13 +137,13 @@
     },
     "wachstum": {
       "title": "Wachstumsorientiert",
-      "text": "Du hast Zeit und Gelassenheit – zwei der wichtigsten Zutaten beim Investieren. Zwischenzeitliche Schwankungen kannst du aussitzen."
+      "text": "Du hast Zeit und Gelassenheit, zwei der wichtigsten Zutaten beim Investieren. Zwischenzeitliche Schwankungen kannst du aussitzen."
     }
   },
 
   "buddy": {
     "landing": [
-      "Hi, ich bin Ella. Ich begleite dich – ohne Fachchinesisch und ohne Druck.",
+      "Hi, ich bin Ella. Ich begleite dich, ohne Fachchinesisch und ohne Druck.",
       "Unsicher? Völlig normal. Wir gehen nur so schnell, wie es sich für dich gut anfühlt."
     ],
     "home": {
@@ -150,8 +152,8 @@
       "wachstum": "Du hast beste Voraussetzungen. Mit dem richtigen Wissen wird aus deiner Gelassenheit ein echter Vorteil."
     },
     "learn": "Kleine Schritte, großer Unterschied. Jede Lektion dauert nur ein paar Minuten.",
-    "plan": "Hier sind deine Optionen. Nimm dir Zeit – du musst heute nichts entscheiden, und es gibt keine dummen Fragen.",
-    "lowConfidence": "Danke für deine Ehrlichkeit. Eine gute Entscheidung fühlt sich auch gut an. Lass uns erst die offenen Fragen klären – das ist kein Rückschritt, sondern klug.",
+    "plan": "Hier sind deine Optionen. Nimm dir Zeit. Du musst heute nichts entscheiden, und es gibt keine dummen Fragen.",
+    "lowConfidence": "Danke für deine Ehrlichkeit. Eine gute Entscheidung fühlt sich auch gut an. Lass uns erst die offenen Fragen klären. Das ist kein Rückschritt, sondern klug.",
     "highConfidence": "Das klingt nach einer Entscheidung, hinter der du stehst. Ich begleite dich jetzt durch die Kontoeröffnung, Schritt für Schritt.",
     "noPlan": "Bevor wir ein Konto eröffnen, schauen wir gemeinsam, welcher Plan wirklich zu dir passt.",
     "accountDone": "Ich bin wirklich stolz auf dich! Du hast etwas getan, das viele jahrelang vor sich herschieben. Ab jetzt arbeitet dein Geld für dich.",
@@ -196,8 +198,8 @@
           "title": "Der Zinseszins",
           "minutes": 4,
           "cards": [
-            { "title": "Erträge, die selbst Erträge bringen", "text": "Beim Zinseszins werden deine Gewinne wieder angelegt und wachsen mit. Am Anfang wirkt das unscheinbar – über viele Jahre wird es zum stärksten Hebel." },
-            { "title": "Ein Beispiel", "text": "Du legst 30 Jahre lang jeden Monat 100 € an. Eingezahlt hast du am Ende 36.000 €. Bei angenommenen 5 % Rendite pro Jahr könnten daraus rund 83.000 € werden.", "fact": { "value": "≈ 83.000 €", "label": "aus 36.000 € Einzahlungen – Beispielrechnung, keine Garantie" } },
+            { "title": "Erträge, die selbst Erträge bringen", "text": "Beim Zinseszins werden deine Gewinne wieder angelegt und wachsen mit. Am Anfang wirkt das unscheinbar, über viele Jahre wird es zum stärksten Hebel." },
+            { "title": "Ein Beispiel", "text": "Du legst 30 Jahre lang jeden Monat 100 € an. Eingezahlt hast du am Ende 36.000 €. Bei angenommenen 5 % Rendite pro Jahr könnten daraus rund 83.000 € werden.", "fact": { "value": "≈ 83.000 €", "label": "aus 36.000 € Einzahlungen (Beispielrechnung, keine Garantie)" } },
             { "title": "Die wichtigste Zutat ist Zeit", "text": "Wer früher startet, kann mit kleineren Beträgen mehr erreichen. Der beste Zeitpunkt ist deshalb meist: jetzt, mit einem Betrag, der sich gut anfühlt." }
           ],
           "quiz": { "q": "Was verstärkt den Zinseszins-Effekt am meisten?", "options": ["Eine möglichst lange Anlagedauer", "Häufiges Kaufen und Verkaufen", "Den perfekten Einstiegszeitpunkt abwarten"], "correct": 0, "explain": "Zeit ist der große Verstärker. Je länger dein Geld wachsen darf, desto stärker wirkt der Effekt." }
@@ -215,7 +217,7 @@
           "title": "Was ist ein ETF?",
           "minutes": 3,
           "cards": [
-            { "title": "Ein Korb voller Unternehmen", "text": "Ein ETF (Exchange Traded Fund) ist ein Fonds, der einen Index nachbildet – zum Beispiel den MSCI World mit über 1.300 Unternehmen aus 23 Industrieländern. Mit einem Kauf bist du an all diesen Firmen beteiligt.", "fact": { "value": "1 Kauf", "label": "Anteile an über 1.300 Unternehmen weltweit" } },
+            { "title": "Ein Korb voller Unternehmen", "text": "Ein ETF (Exchange Traded Fund) ist ein Fonds, der einen Index nachbildet, zum Beispiel den MSCI World mit über 1.300 Unternehmen aus 23 Industrieländern. Mit einem Kauf bist du an all diesen Firmen beteiligt.", "fact": { "value": "1 Kauf", "label": "Anteile an über 1.300 Unternehmen weltweit" } },
             { "title": "Passiv statt teuer verwaltet", "text": "ETFs werden nicht aktiv gemanagt, sondern folgen einfach ihrem Index. Das macht sie transparent und günstig." }
           ],
           "quiz": { "q": "Was bildet ein ETF typischerweise ab?", "options": ["Eine einzelne Aktie", "Einen ganzen Index mit vielen Unternehmen", "Ein Sparbuch"], "correct": 1, "explain": "Ein ETF bündelt viele Unternehmen eines Index in einem einzigen Produkt." }
@@ -228,7 +230,7 @@
             { "title": "Nicht alles auf eine Karte", "text": "Hat ein einzelnes Unternehmen Probleme, fällt das in einem breit gestreuten ETF kaum ins Gewicht. Streuung über Länder, Branchen und Unternehmen senkt das Risiko deutlich." },
             { "title": "Welt statt Wette", "text": "Ein weltweiter ETF, etwa auf den MSCI World oder MSCI ACWI, gilt als solide Basis für langfristigen Vermögensaufbau. Er ist keine Wette auf einzelne Gewinner, sondern auf die Weltwirtschaft." }
           ],
-          "quiz": { "q": "Warum senkt ein breit gestreuter ETF das Risiko?", "options": ["Weil er garantiert nie fällt", "Weil Probleme einzelner Firmen kaum ins Gewicht fallen", "Weil er nur in Deutschland investiert"], "correct": 1, "explain": "Garantien gibt es nie – aber Streuung macht dich unabhängig vom Schicksal einzelner Unternehmen." }
+          "quiz": { "q": "Warum senkt ein breit gestreuter ETF das Risiko?", "options": ["Weil er garantiert nie fällt", "Weil Probleme einzelner Firmen kaum ins Gewicht fallen", "Weil er nur in Deutschland investiert"], "correct": 1, "explain": "Garantien gibt es nie. Aber Streuung macht dich unabhängig vom Schicksal einzelner Unternehmen." }
         },
         {
           "id": "l6",
@@ -249,7 +251,7 @@
             { "title": "Ruhig durch Hochs und Tiefs", "text": "Sind die Kurse niedrig, bekommst du für deine Sparrate mehr Anteile, sind sie hoch, weniger. Dieser Durchschnittskosten-Effekt nimmt Druck raus." },
             { "title": "Flexibel bleiben", "text": "Du kannst deinen Sparplan jederzeit anpassen, pausieren oder beenden. Du gehst keine langfristige Verpflichtung ein." }
           ],
-          "quiz": { "q": "Was ist ein Vorteil eines Sparplans?", "options": ["Er garantiert Gewinne", "Du investierst regelmäßig, ohne den Zeitpunkt timen zu müssen", "Du kannst ihn nie wieder ändern"], "correct": 1, "explain": "Regelmäßigkeit schlägt Timing – und du bleibst jederzeit flexibel." }
+          "quiz": { "q": "Was ist ein Vorteil eines Sparplans?", "options": ["Er garantiert Gewinne", "Du investierst regelmäßig, ohne den Zeitpunkt timen zu müssen", "Du kannst ihn nie wieder ändern"], "correct": 1, "explain": "Regelmäßigkeit schlägt Timing, und du bleibst jederzeit flexibel." }
         }
       ]
     },
@@ -264,7 +266,7 @@
           "title": "Schwankungen aushalten",
           "minutes": 4,
           "cards": [
-            { "title": "Rückgänge gehören dazu", "text": "Börsenkurse schwanken, manchmal deutlich. Rückgänge von 20 % oder mehr kamen in der Vergangenheit immer wieder vor. Breite Weltindizes haben sich danach bisher langfristig erholt – eine Garantie ist das nicht." },
+            { "title": "Rückgänge gehören dazu", "text": "Börsenkurse schwanken, manchmal deutlich. Rückgänge von 20 % oder mehr kamen in der Vergangenheit immer wieder vor. Breite Weltindizes haben sich danach bisher langfristig erholt. Eine Garantie ist das nicht." },
             { "title": "Verluste entstehen erst beim Verkauf", "text": "Wer in einem Tief aus Angst verkauft, macht Buchverluste zu echten Verlusten. Wer Geld langfristig anlegt und es nicht kurzfristig braucht, kann Schwankungen aussitzen." },
             { "title": "Dein Gefühl ist okay", "text": "Unsicherheit ist normal und sogar klug. Hilfreich: nicht täglich ins Depot schauen und dich an dein Warum erinnern." }
           ],
@@ -293,7 +295,7 @@
           { "title": "In kleinen Etappen", "text": "Setze dir Zwischenziele: erst 500 €, dann ein Monatsgehalt, dann drei. Jeder Meilenstein zählt." },
           { "title": "Automatisieren", "text": "Richte einen Dauerauftrag direkt nach Gehaltseingang ein. Was du nicht siehst, gibst du nicht aus." }
         ],
-        "quiz": { "q": "Wann überweist du am besten auf dein Tagesgeld?", "options": ["Am Monatsende, wenn etwas übrig ist", "Direkt nach Gehaltseingang per Dauerauftrag", "Nur bei Bonuszahlungen"], "correct": 1, "explain": "Erst sparen, dann ausgeben – so wird Sparen zur Gewohnheit." }
+        "quiz": { "q": "Wann überweist du am besten auf dein Tagesgeld?", "options": ["Am Monatsende, wenn etwas übrig ist", "Direkt nach Gehaltseingang per Dauerauftrag", "Nur bei Bonuszahlungen"], "correct": 1, "explain": "Erst sparen, dann ausgeben. So wird Sparen zur Gewohnheit." }
       }]
     },
     "rente": {
@@ -302,7 +304,7 @@
         "id": "lg2", "title": "Die Rentenlücke", "minutes": 3,
         "cards": [
           { "title": "Der Gender Pension Gap", "text": "Frauen erhalten in Deutschland im Schnitt deutlich geringere Alterseinkünfte als Männer. Gründe sind vor allem Teilzeit, Erwerbspausen und niedrigere Gehälter.", "fact": { "value": "≈ 27 %", "label": "weniger Alterseinkünfte bei Frauen (Destatis, 2023)" } },
-          { "title": "Drei Säulen", "text": "Gesetzliche Rente, betriebliche und private Vorsorge. Ein ETF-Sparplan ist eine flexible Form der privaten Vorsorge – und bleibt dein Geld, auch bei Jobwechsel oder Trennung." }
+          { "title": "Drei Säulen", "text": "Gesetzliche Rente, betriebliche und private Vorsorge. Ein ETF-Sparplan ist eine flexible Form der privaten Vorsorge und bleibt dein Geld, auch bei Jobwechsel oder Trennung." }
         ],
         "quiz": { "q": "Warum ist private Vorsorge für viele Frauen besonders wichtig?", "options": ["Weil die gesetzliche Rente oft nicht ausreicht", "Weil Frauen keine gesetzliche Rente bekommen", "Weil sie gesetzlich Pflicht ist"], "correct": 0, "explain": "Private Vorsorge hilft, die Lücke zwischen Rente und Lebensstandard zu schließen." }
       }]
@@ -401,10 +403,10 @@
   ],
 
   "worries": [
-    { "q": "Was, wenn ich mein ganzes Geld verliere?", "a": "Ein Welt-ETF streut über tausende Unternehmen weltweit. Damit er wertlos wird, müssten praktisch alle gleichzeitig scheitern. Zwischenzeitliche Verluste von 20 bis 30 % sind dagegen möglich – deshalb investierst du nur Geld, das du langfristig nicht brauchst." },
+    { "q": "Was, wenn ich mein ganzes Geld verliere?", "a": "Ein Welt-ETF streut über tausende Unternehmen weltweit. Damit er wertlos wird, müssten praktisch alle gleichzeitig scheitern. Zwischenzeitliche Verluste von 20 bis 30 % sind dagegen möglich. Deshalb investierst du nur Geld, das du langfristig nicht brauchst." },
     { "q": "Was passiert, wenn der Anbieter pleitegeht?", "a": "ETF-Anteile sind Sondervermögen und bleiben dein Eigentum. Guthaben auf dem Verrechnungskonto ist in der EU bis 100.000 € pro Bank gesetzlich gesichert." },
     { "q": "Ich habe zu wenig Geld, um anzufangen.", "a": "Viele Anbieter ermöglichen Sparpläne schon ab 1 bis 25 € im Monat. Wichtiger als die Höhe ist, dass du anfängst und dranbleibst." },
-    { "q": "Ich verstehe zu wenig davon.", "a": "Du musst keine Expertin sein. Die Grundlagen passen in ein paar kurze Lektionen – und für alles Weitere sind wir da." },
+    { "q": "Ich verstehe zu wenig davon.", "a": "Du musst keine Expertin sein. Die Grundlagen passen in ein paar kurze Lektionen, und für alles Weitere sind wir da." },
     { "q": "Kann ich jederzeit wieder aussteigen?", "a": "Ja. Du kannst deinen Sparplan jederzeit pausieren, ändern oder beenden und deine Anteile an jedem Handelstag verkaufen." },
     { "q": "Ist jetzt der richtige Zeitpunkt?", "a": "Den perfekten Zeitpunkt kennt niemand. Mit einem Sparplan investierst du regelmäßig und musst das Timing nicht treffen. Entscheidend ist die Zeit im Markt." }
   ],
@@ -413,6 +415,9 @@
     { "id": "neo", "name": "Neobroker (Demo)", "initial": "N", "color": "#EF5A5F", "desc": "Alles per App, Sparpläne ab 1 €", "features": ["0 € Sparplan-Gebühr", "Kontoeröffnung in ca. 10 Minuten", "Guthaben gesetzlich gesichert bis 100.000 €"] },
     { "id": "bank", "name": "Direktbank (Demo)", "initial": "D", "color": "#141414", "desc": "Depot und Tagesgeld bei einer Bank", "features": ["Persönlicher Telefon-Support", "Tagesgeld & Depot kombiniert", "Sparpläne ab 25 €"] }
   ],
+
+  "abo": { "price": 5.99, "trialDays": 7, "workshopDiscount": 20 },
+
 
   "academy": [
     {
